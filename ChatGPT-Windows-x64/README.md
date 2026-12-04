@@ -39,22 +39,29 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
 
 套件的最低 Windows 組建版本是 **19041**。可執行 `winver` 查看目前版本。
 
-1. 以系統管理員身分開啟 **64 位元 Windows PowerShell**，切換到放有上述兩個檔案的資料夾。
-2. 執行以下指令。
+1. 以系統管理員身分開啟 **64 位元 Windows PowerShell**，切換到解壓後放有 `ChatGPT.msix` 和 `ChatGPT-License.xml` 的資料夾。
+2. 執行下列 Windows 內建的 `dism.exe` 指令。`/Online` 指目前正在執行的 Windows，這個步驟可離線完成。 [Microsoft DISM 部署說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
 
    ```powershell
-   Add-AppxProvisionedPackage -Online -PackagePath .\ChatGPT.msix -LicensePath .\ChatGPT-License.xml -Regions all
+   & "$env:WINDIR\System32\dism.exe" /Online /Add-ProvisionedAppxPackage `
+     "/PackagePath:$($PWD.Path)\ChatGPT.msix" `
+     "/LicensePath:$($PWD.Path)\ChatGPT-License.xml" `
+     /Region:all
    ```
 
-   若此指令回報 `0x80040154`，可先執行下方的 DISM 唯讀檢查，再嘗試原生命令。 [安裝指令出錯](#安裝指令出錯)
+   若此指令回報錯誤，請查看下方的排查步驟。 [安裝指令出錯](#安裝指令出錯)
 
-3. 從「開始」選單開啟 ChatGPT。若選單中還沒有 ChatGPT，登出 Windows 再登入。登入及使用 ChatGPT 時需要網路連線。
+3. 看到「操作順利完成」後，從「開始」選單開啟 ChatGPT。若選單中還沒有 ChatGPT，登出 Windows 再登入，讓 Windows 為目前帳戶註冊套件。登入及使用 ChatGPT 時需要網路連線。 [Microsoft 帳戶註冊說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
+
+若要確認套件是否已註冊，請在使用 ChatGPT 的帳戶執行下列指令。有列出套件名稱和版本即表示該帳戶已註冊。
+
+```powershell
+Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object Name, Version
+```
 
 [OpenAI 官方離線安裝說明](https://learn.chatgpt.com/docs/enterprise/windows-deployment?deployment=user&user-source=offline#install-without-microsoft-distribution-services)
 
 ### 安裝指令出錯
-
-若 PowerShell 顯示 `CommandNotFoundException`，請確認指令名稱中的 `Appx` 有 `x`。在同一個視窗執行 `Get-Command Add-AppxProvisionedPackage`，可確認它是否由 `Dism` 模組提供。
 
 若 Windows 執行安裝時回報「未登錄」，請保留完整錯誤訊息和錯誤碼，並查看同一次安裝的 DISM 記錄。 [Microsoft DISM 指令文件](https://learn.microsoft.com/en-us/powershell/module/dism/add-appxprovisionedpackage?view=windowsserver2025-ps#-logpath)
 
@@ -72,22 +79,7 @@ Get-Content -LiteralPath "$env:WINDIR\Logs\DISM\dism.log" -Tail 30
 & "$env:WINDIR\System32\dism.exe" /Online /Get-ProvisionedAppxPackages
 ```
 
-**如果能列出套件**，切換到解壓後同時放有 `ChatGPT.msix` 和 `ChatGPT-License.xml` 的資料夾，再用 DISM 原生命令嘗試離線部署。 [Microsoft DISM 部署說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
-
-```powershell
-& "$env:WINDIR\System32\dism.exe" /Online /Add-ProvisionedAppxPackage `
-  "/PackagePath:$($PWD.Path)\ChatGPT.msix" `
-  "/LicensePath:$($PWD.Path)\ChatGPT-License.xml" `
-  /Region:all
-```
-
-在 Windows 組建 `26200.9457` 的實測中，`Add-AppxProvisionedPackage` 回報 `0x80040154`，同一台電腦改用上述 `dism.exe` 指令後顯示「操作順利完成」。
-
-看到「操作順利完成」表示套件已部署到 Windows。若「開始」選單還沒有 ChatGPT，登出 Windows 再登入，讓 Windows 為該帳戶註冊套件。若要確認，可在使用 ChatGPT 的帳戶執行下列指令，有列出套件名稱和版本即表示該帳戶已註冊。 [Microsoft 帳戶註冊說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
-
-```powershell
-Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object Name, Version
-```
+**如果能列出套件**，且原本使用的是 OpenAI 文件中的 `Add-AppxProvisionedPackage`，可改用上方的 `dism.exe` 安裝指令。在 Windows 組建 `26200.9457` 的實測中，PowerShell 指令回報 `0x80040154`，同一台電腦改用 `dism.exe` 後顯示「操作順利完成」。 [離線安裝步驟](#安裝)
 
 **如果唯讀檢查也回報 `0x80040154`**，代表 DISM 在未載入 ChatGPT 安裝檔的情況下也會失敗。先以管理員身分執行 `sfc.exe /scannow`，等掃描完成後重新啟動 Windows，再執行一次唯讀檢查。 [Microsoft 系統檔案檢查工具](https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files)
 
