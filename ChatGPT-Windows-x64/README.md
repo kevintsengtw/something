@@ -46,6 +46,8 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
    Add-AppxProvisionedPackage -Online -PackagePath .\ChatGPT.msix -LicensePath .\ChatGPT-License.xml -Regions all
    ```
 
+   若此指令回報 `0x80040154`，可先執行下方的 DISM 唯讀檢查，再嘗試原生命令。 [安裝指令出錯](#安裝指令出錯)
+
 3. 從「開始」選單開啟 ChatGPT。若選單中還沒有 ChatGPT，登出 Windows 再登入。登入及使用 ChatGPT 時需要網路連線。
 
 [OpenAI 官方離線安裝說明](https://learn.chatgpt.com/docs/enterprise/windows-deployment?deployment=user&user-source=offline#install-without-microsoft-distribution-services)
@@ -70,13 +72,21 @@ Get-Content -LiteralPath "$env:WINDIR\Logs\DISM\dism.log" -Tail 30
 & "$env:WINDIR\System32\dism.exe" /Online /Get-ProvisionedAppxPackages
 ```
 
-**如果能列出套件**，切換到解壓後同時放有 `ChatGPT.msix` 和 `ChatGPT-License.xml` 的資料夾，再用 DISM 原生命令嘗試離線部署。成功後若「開始」選單還沒有 ChatGPT，登出 Windows 再登入。 [Microsoft DISM 部署說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
+**如果能列出套件**，切換到解壓後同時放有 `ChatGPT.msix` 和 `ChatGPT-License.xml` 的資料夾，再用 DISM 原生命令嘗試離線部署。 [Microsoft DISM 部署說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
 
 ```powershell
 & "$env:WINDIR\System32\dism.exe" /Online /Add-ProvisionedAppxPackage `
   "/PackagePath:$($PWD.Path)\ChatGPT.msix" `
   "/LicensePath:$($PWD.Path)\ChatGPT-License.xml" `
   /Region:all
+```
+
+在 Windows 組建 `26200.9457` 的實測中，`Add-AppxProvisionedPackage` 回報 `0x80040154`，同一台電腦改用上述 `dism.exe` 指令後顯示「操作順利完成」。
+
+看到「操作順利完成」表示套件已部署到 Windows。若「開始」選單還沒有 ChatGPT，登出 Windows 再登入，讓 Windows 為該帳戶註冊套件。若要確認，可在使用 ChatGPT 的帳戶執行下列指令，有列出套件名稱和版本即表示該帳戶已註冊。 [Microsoft 帳戶註冊說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
+
+```powershell
+Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object Name, Version
 ```
 
 **如果唯讀檢查也回報 `0x80040154`**，代表 DISM 在未載入 ChatGPT 安裝檔的情況下也會失敗。先以管理員身分執行 `sfc.exe /scannow`，等掃描完成後重新啟動 Windows，再執行一次唯讀檢查。 [Microsoft 系統檔案檢查工具](https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files)
