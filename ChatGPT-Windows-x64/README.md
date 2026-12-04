@@ -59,3 +59,26 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
 ```powershell
 Get-Content -LiteralPath "$env:WINDIR\Logs\DISM\dism.log" -Tail 30
 ```
+
+#### DISM 回報「類別未登錄」`0x80040154`
+
+若 DISM 記錄在 `CreateImageSession` 顯示 `0x80040154`，表示 Windows 在建立映像工作階段時遇到未登錄的元件類別。此時尚未進入 ChatGPT 套件部署。從這段記錄可以定位失敗階段，但還無法識別是哪個元件類別。 [Microsoft 錯誤碼說明](https://learn.microsoft.com/en-us/windows/win32/com/com-error-codes-1)
+
+以系統管理員身分開啟 64 位元 Windows PowerShell，先執行唯讀檢查。`/Online` 指正在執行的 Windows。 [Microsoft DISM 命令](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11)
+
+```powershell
+& "$env:WINDIR\System32\dism.exe" /Online /Get-ProvisionedAppxPackages
+```
+
+**如果能列出套件**，切換到解壓後同時放有 `ChatGPT.msix` 和 `ChatGPT-License.xml` 的資料夾，再用 DISM 原生命令嘗試離線部署。成功後若「開始」選單還沒有 ChatGPT，登出 Windows 再登入。 [Microsoft DISM 部署說明](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-app-package--appx-or-appxbundle--servicing-command-line-options?view=windows-11#add-provisionedappxpackage)
+
+```powershell
+& "$env:WINDIR\System32\dism.exe" /Online /Add-ProvisionedAppxPackage `
+  "/PackagePath:$($PWD.Path)\ChatGPT.msix" `
+  "/LicensePath:$($PWD.Path)\ChatGPT-License.xml" `
+  /Region:all
+```
+
+**如果唯讀檢查也回報 `0x80040154`**，代表 DISM 在未載入 ChatGPT 安裝檔的情況下也會失敗。先以管理員身分執行 `sfc.exe /scannow`，等掃描完成後重新啟動 Windows，再執行一次唯讀檢查。 [Microsoft 系統檔案檢查工具](https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files)
+
+若重啟後仍出現同一錯誤，可用相容的 Windows 安裝媒體進行就地修復。從正在執行的 Windows 開啟媒體上的 `setup.exe`，確認能選擇「保留個人檔案和應用程式」再繼續。修復後先確認 DISM 能成功列出套件，再用現有的 MSIX 和授權檔完成離線安裝。 [Microsoft 使用安裝媒體就地修復](https://support.microsoft.com/en-gb/windows/deployment/install-upgrade/reinstall-windows-with-the-installation-media)
