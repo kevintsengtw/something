@@ -37,7 +37,9 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
 
 ## 安裝
 
-1. 以系統管理員身分開啟 **Windows PowerShell**，切換到放有上述兩個檔案的資料夾。
+套件的最低 Windows 組建版本是 **19041**。可執行 `winver` 查看目前版本。
+
+1. 以系統管理員身分開啟 **64 位元 Windows PowerShell**，切換到放有上述兩個檔案的資料夾。
 2. 執行以下指令。
 
    ```powershell
@@ -47,3 +49,13 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
 3. 從「開始」選單開啟 ChatGPT。若選單中還沒有 ChatGPT，登出 Windows 再登入。登入及使用 ChatGPT 時需要網路連線。
 
 [OpenAI 官方離線安裝說明](https://learn.chatgpt.com/docs/enterprise/windows-deployment?deployment=user&user-source=offline#install-without-microsoft-distribution-services)
+
+### 安裝指令出錯
+
+若 PowerShell 顯示 `CommandNotFoundException`，請確認指令名稱中的 `Appx` 有 `x`。在同一個視窗執行 `Get-Command Add-AppxProvisionedPackage`，可確認它是否由 `Dism` 模組提供。
+
+若 Windows 執行安裝時回報「未登錄」，請保留完整錯誤訊息和錯誤碼，並查看同一次安裝的 DISM 記錄。 [Microsoft DISM 指令文件](https://learn.microsoft.com/en-us/powershell/module/dism/add-appxprovisionedpackage?view=windowsserver2025-ps#-logpath)
+
+```powershell
+Get-Content -LiteralPath "$env:WINDIR\Logs\DISM\dism.log" -Tail 30
+```
