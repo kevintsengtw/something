@@ -2,6 +2,23 @@
 
 這組分割 ZIP 包含 OpenAI 官方的 ChatGPT Windows x64 安裝套件 `ChatGPT.msix` 和離線授權檔 `ChatGPT-License.xml`，適用於使用 Intel 或 AMD 處理器的 64 位元 Windows。安裝時無須開啟 Microsoft Store。
 
+## 逐一下載分檔
+
+在 Windows PowerShell 切換到下載腳本所在的資料夾，再執行以下指令。 [下載 PowerShell 腳本](./Download-ChatGPT-Windows-x64.ps1)
+
+```powershell
+.\Download-ChatGPT-Windows-x64.ps1
+```
+
+腳本會把分檔存到同一個資料夾，每次只下載一個，驗證 SHA-256 後隨機等候 5 到 20 秒才開始下一個。也可以加上 `-Destination 'C:\Downloads\ChatGPT'` 指定下載資料夾。下載中斷時重新執行，腳本會略過已驗證的分檔。
+
+若 Windows PowerShell 封鎖從網路下載的腳本，確認腳本內容後，可以只解除此檔案的封鎖，並用單次程序的 `RemoteSigned` 原則執行。
+
+```powershell
+Unblock-File -LiteralPath .\Download-ChatGPT-Windows-x64.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Download-ChatGPT-Windows-x64.ps1
+```
+
 ## 解壓縮
 
 1. 將 `ChatGPT-Windows-x64.zip.001` 到 `ChatGPT-Windows-x64.zip.025` 共 25 個分檔存到同一個資料夾，保留原始檔名。
