@@ -1,13 +1,13 @@
 # ChatGPT Windows x64 離線安裝
 
-這組分割 ZIP 包含 OpenAI 官方的 ChatGPT Windows x64 安裝套件 `ChatGPT.msix` 和離線授權檔 `ChatGPT-License.xml`，適用於使用 Intel 或 AMD 處理器的 64 位元 Windows。安裝時無須開啟 Microsoft Store。
+這組分割 ZIP 包含 OpenAI 官方的 ChatGPT Windows x64 安裝套件 `ChatGPT.msix` 和離線授權檔 `ChatGPT-License.xml`，適用於使用 Intel 或 AMD 處理器的 64 位元 Windows。安裝時無須開啟 Microsoft Store。這組分檔的 MSIX 版本為 `26.1201.5006.0`。
 
 ## 逐一下載分檔
 
-在 GitHub 確認腳本內容後，開啟 Windows PowerShell，切換到要存放分檔的本機資料夾，再下載並執行腳本。已經有 `.ps1` 檔案時，可以直接從第二行開始。 [檢視 PowerShell 腳本](./Download-ChatGPT-Windows-x64.ps1)
+在 GitHub 確認腳本內容後，開啟 Windows PowerShell，切換到要存放分檔的本機資料夾，再下載並執行腳本。更新安裝包時，請在新資料夾重新下載腳本及分檔。若已下載本版腳本，可直接從第二行開始。 [檢視 PowerShell 腳本](./Download-ChatGPT-Windows-x64.ps1)
 
 ```powershell
-Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kevintsengtw/something/4c80d2c15bcc3e63ce6a3fd6c1345bff533f87ea/ChatGPT-Windows-x64/Download-ChatGPT-Windows-x64.ps1' -OutFile '.\Download-ChatGPT-Windows-x64.ps1'
+Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kevintsengtw/something/refs/heads/main/ChatGPT-Windows-x64/Download-ChatGPT-Windows-x64.ps1' -OutFile '.\Download-ChatGPT-Windows-x64.ps1'
 .\Download-ChatGPT-Windows-x64.ps1
 ```
 
@@ -79,7 +79,7 @@ Get-Content -LiteralPath "$env:WINDIR\Logs\DISM\dism.log" -Tail 30
 & "$env:WINDIR\System32\dism.exe" /Online /Get-ProvisionedAppxPackages
 ```
 
-**如果能列出套件**，且原本使用的是 OpenAI 文件中的 `Add-AppxProvisionedPackage`，可改用上方的 `dism.exe` 安裝指令。在 Windows 組建 `26200.9457` 的實測中，PowerShell 指令回報 `0x80040154`，同一台電腦改用 `dism.exe` 後顯示「操作順利完成」。 [離線安裝步驟](#安裝)
+**如果能列出套件**，且原本使用的是 OpenAI 文件中的 `Add-AppxProvisionedPackage`，可改用上方的 `dism.exe` 安裝指令。先前以套件 `26.1123.13983.0` 在 Windows 組建 `26200.9457` 測試時，PowerShell 指令回報 `0x80040154`，同一台電腦改用 `dism.exe` 後顯示「操作順利完成」。 [離線安裝步驟](#安裝)
 
 **如果唯讀檢查也回報 `0x80040154`**，代表 DISM 在未載入 ChatGPT 安裝檔的情況下也會失敗。先以管理員身分執行 `sfc.exe /scannow`，等掃描完成後重新啟動 Windows，再執行一次唯讀檢查。 [Microsoft 系統檔案檢查工具](https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files)
 
