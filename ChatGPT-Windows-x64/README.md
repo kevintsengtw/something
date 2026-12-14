@@ -1,17 +1,19 @@
 # ChatGPT Windows x64 離線安裝
 
-這組分割 ZIP 包含 OpenAI 官方的 ChatGPT Windows x64 安裝套件 `ChatGPT.msix` 和離線授權檔 `ChatGPT-License.xml`，適用於使用 Intel 或 AMD 處理器的 64 位元 Windows。安裝時無須開啟 Microsoft Store。這組分檔的 MSIX 版本為 `26.1201.5006.0`。
+這組分割 ZIP 包含 OpenAI 官方的 ChatGPT Windows x64 安裝套件 `ChatGPT.msix` 和離線授權檔 `ChatGPT-License.xml`，適用於使用 Intel 或 AMD 處理器的 64 位元 Windows。安裝時無須開啟 Microsoft Store。這組分檔的 MSIX 版本為 `26.1209.5187.0`。
+
+本版於 2026-12-14 從 [OpenAI 的 Windows 部署文件](https://learn.chatgpt.com/docs/enterprise/windows-deployment?deployment=user&user-source=offline#install-without-microsoft-distribution-services) 取得 [x64 MSIX](https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix) 與 [離線授權檔](https://persistent.oaistatic.com/codex-app-prod/ChatGPT-License.xml)。官方連結會隨新版發布而更新。
 
 ## 逐一下載分檔
 
-在 GitHub 確認腳本內容後，開啟 Windows PowerShell，切換到要存放分檔的本機資料夾，再下載並執行腳本。更新安裝包時，請在新資料夾重新下載腳本及分檔。若已下載本版腳本，可直接從第二行開始。 [檢視 PowerShell 腳本](./Download-ChatGPT-Windows-x64.ps1)
+每版下載腳本都指定該版分檔的 Git 提交版本和 SHA-256 雜湊值。**重新執行舊腳本仍會下載舊版**。更新時請先[檢視新版 PowerShell 腳本](./Download-ChatGPT-Windows-x64.ps1)，再開啟 Windows PowerShell，切換到新的空資料夾，執行下列兩行指令。
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kevintsengtw/something/refs/heads/main/ChatGPT-Windows-x64/Download-ChatGPT-Windows-x64.ps1' -OutFile '.\Download-ChatGPT-Windows-x64.ps1'
 .\Download-ChatGPT-Windows-x64.ps1
 ```
 
-腳本會把分檔存到同一個資料夾，每次只下載一個，驗證 SHA-256 後隨機等候 5 到 20 秒才開始下一個。也可以在執行腳本的指令後加上 `-Destination 'C:\Downloads\ChatGPT'` 指定下載資料夾。下載中斷時重新執行，腳本會略過已驗證的分檔。
+腳本預設將分檔存到腳本所在的資料夾，每次只下載一個，驗證 SHA-256 後隨機等候 5 到 20 秒才開始下一個。也可以在執行腳本的指令後加上 `-Destination 'C:\Downloads\ChatGPT'` 指定下載資料夾。同一版下載中斷時，只要用相同的下載路徑重跑第二行，腳本就會略過已通過驗證的分檔。
 
 ### 出現「未數位簽章」
 
@@ -31,9 +33,20 @@ Unblock-File -LiteralPath '.\Download-ChatGPT-Windows-x64.ps1' -ErrorAction Stop
 
 ## 解壓縮
 
-1. 將 `ChatGPT-Windows-x64.zip.001` 到 `ChatGPT-Windows-x64.zip.025` 共 25 個分檔存到同一個資料夾，保留原始檔名。
+1. 將 `ChatGPT-Windows-x64.zip.001` 到 `ChatGPT-Windows-x64.zip.026` 共 26 個分檔存到同一個資料夾，保留原始檔名。
 2. 在 7-Zip 檔案管理員中開啟 `ChatGPT-Windows-x64.zip.001`，選擇「解壓縮」。7-Zip 會依序讀取同一個資料夾裡的其餘分檔。
 3. 確認解壓後的資料夾內有 `ChatGPT.msix` 和 `ChatGPT-License.xml`。
+
+解壓縮後，可在該資料夾執行下列指令，比對本版兩個檔案的 SHA-256 雜湊值。若有任何一項不符，請先停止安裝，確認分檔版本並重新解壓縮。
+
+```powershell
+Get-FileHash -LiteralPath '.\ChatGPT.msix', '.\ChatGPT-License.xml' -Algorithm SHA256 | Format-List Path, Hash
+```
+
+| 檔案 | SHA-256 |
+| --- | --- |
+| `ChatGPT.msix` | `71ED42793810EFFECEE37660219E158C6AE9B8FBF1233EC30185015CC4D28D8F` |
+| `ChatGPT-License.xml` | `C26569DBC30C1F630D49A9BD305B6496B1A467319F495B21D1FC7919D3C0481A` |
 
 ## 安裝
 
